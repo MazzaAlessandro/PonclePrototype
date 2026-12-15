@@ -3,21 +3,43 @@ using UnityEngine;
 public class EnemySpawner : MonoBehaviour
 {
     [SerializeField] private EnemyBehaviour enemyPrefab;
+    [SerializeField] private int enemiesInWave = 2;
+
+    [SerializeField] private float spawnTimer = 2f;
+    private float currentTimer = 0.0f;
+    private int wavesCounter = 0;
+    [SerializeField] private int increaseEnemyAfterWaves = 2;
     private GameObject player;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player");
-        Vector3 spawnPosition = NewEnemyPosition();
-        EnemyBehaviour enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
-        enemy.SetTarget(player);
-
+        SpawnEnemies(enemiesInWave);
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        currentTimer += Time.deltaTime;
+
+        if (currentTimer >= spawnTimer)
+        {
+            SpawnEnemies(enemiesInWave);
+            currentTimer = 0f;
+            wavesCounter++;
+            if (wavesCounter > increaseEnemyAfterWaves)
+                enemiesInWave++;
+        }
+    }
+
+    private void SpawnEnemies(int numberOfEnemies)
+    {
+        for (int i = 0; i < numberOfEnemies; i++)
+        {
+            Vector3 spawnPosition = NewEnemyPosition();
+            EnemyBehaviour enemy = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+            enemy.SetTarget(player);
+        }
     }
 
     private Vector3 NewEnemyPosition()
