@@ -3,6 +3,13 @@ using UnityEngine;
 public class EnemyBehaviour : MonoBehaviour
 {
     [SerializeField] private float movementSpeed = 3f;
+    [SerializeField] private float damage = 1f;
+    [SerializeField] private float damageCooldown = 0.5f;
+
+    [SerializeField] private int chargeGiven = 1;
+    [SerializeField] private int pointsGiven = 10;
+
+    private float damageTimer = 0f;
 
     private GameObject target;
     private SpriteRenderer sprite;
@@ -32,6 +39,43 @@ public class EnemyBehaviour : MonoBehaviour
 
     public void Death()
     {
+        PointsSystem.instance.AddPoints(pointsGiven);
         Destroy(this.gameObject);
     }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Player"))
+        {
+            PlayerMovement player = collision.gameObject.GetComponent<PlayerMovement>();
+            if (player)
+            {
+                if (player.IsAttacking())
+                {
+                    player.AddCharge(chargeGiven);
+                    Death();
+                }
+                else
+                {
+                    damageTimer -= Time.deltaTime;
+
+                    if (damageTimer <= 0)
+                    {
+                        player.TakeDamage(damage);
+                        damageTimer = damageCooldown;
+                    }
+                }
+            }
+            
+        }
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Player"))
+        {
+            damageTimer = 0f;
+        }
+    }
+
 }

@@ -20,6 +20,12 @@ public class PlayerMovement : MonoBehaviour
     private float currentSpecialCharge = 0f;
     private float maxSpecialCharge = 100f;
 
+    private bool isAttacking = true;
+
+    public bool IsAttacking()
+    {
+        return isAttacking;
+    }
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -37,13 +43,20 @@ public class PlayerMovement : MonoBehaviour
     {
         if(currentSpecialCharge < maxSpecialCharge)
         {
-            currentSpecialCharge += Time.deltaTime;
-            if (currentSpecialCharge > maxSpecialCharge)
-                currentSpecialCharge = maxSpecialCharge;
-
-            specialAttackBar.SetCurrentValue(currentSpecialCharge);
+            AddCharge(Time.deltaTime);
         }
         
+    }
+
+    public void AddCharge(float charge)
+    {
+        currentSpecialCharge += charge;
+        if (currentSpecialCharge > maxSpecialCharge)
+            currentSpecialCharge = maxSpecialCharge;
+        if (currentSpecialCharge < 0)
+            currentSpecialCharge=0;
+
+        specialAttackBar.SetCurrentValue(currentSpecialCharge);
     }
 
     public void TakeDamage(float damage)
@@ -117,7 +130,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnSpecialMovePerformed(InputAction.CallbackContext context)
     {
-        Time.timeScale = slowdownTime;
+        if (currentSpecialCharge == maxSpecialCharge)
+        {
+            Time.timeScale = slowdownTime;
+            AddCharge(-maxSpecialCharge);
+        }
     }
 
     private void OnSpecialMoveCancelled(InputAction.CallbackContext context)

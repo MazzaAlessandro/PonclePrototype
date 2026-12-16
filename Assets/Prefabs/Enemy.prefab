@@ -152,4 +152,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6555d65c73a396f4fa53fed4a575d99f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBehaviour
-  movementSpeed: 1.75
+  movementSpeed: 1
