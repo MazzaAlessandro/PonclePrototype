@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float maxHealth = 20f;
     [SerializeField] private float movementSpeed = 2;
+    [SerializeField] private float dashSpeed = 2;
     [SerializeField] private float slowdownTime = 0.1f;
+    [SerializeField] private float multiAttackCost = 20f;
 
     [SerializeField] private InputActionReference movementActionsReference;
     [SerializeField] private InputActionReference attackActionReference;
@@ -14,13 +17,20 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Bar specialAttackBar;
 
     private Rigidbody2D rb;
+
     private Vector2 movementInput;
+    private Vector2 dashDirection;
+    private List<Vector2> attackTargets = new List<Vector2>();
+
     private SpriteRenderer sprite;
+
     private float currentHealth;
     private float currentSpecialCharge = 0f;
-    private float maxSpecialCharge = 100f;
+    private float maxSpecialCharge = 100f; 
 
     private bool isAttacking = true;
+    private bool canMove = true;
+    private bool targeting = false;
 
     public bool IsAttacking()
     {
@@ -74,11 +84,14 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        rb.MovePosition(rb.position + movementInput.normalized * movementSpeed * Time.fixedDeltaTime);
-        if (movementInput.x < 0)
-            sprite.flipX = true;
-        else if (movementInput.x > 0)
-            sprite.flipX = false;
+        if (canMove)
+        {
+            rb.MovePosition(rb.position + movementInput.normalized * movementSpeed * Time.fixedDeltaTime);
+            if (movementInput.x < 0)
+                sprite.flipX = true;
+            else if (movementInput.x > 0)
+                sprite.flipX = false;
+        }
     }
 
     private void OnEnable()
@@ -132,6 +145,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (currentSpecialCharge == maxSpecialCharge)
         {
+            targeting = true;
             Time.timeScale = slowdownTime;
             AddCharge(-maxSpecialCharge);
         }
@@ -139,6 +153,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnSpecialMoveCancelled(InputAction.CallbackContext context)
     {
+        targeting = false;
         Time.timeScale = 1f;
     }
 }

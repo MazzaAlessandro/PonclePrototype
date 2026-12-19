@@ -3,6 +3,7 @@ using TMPro;
 public class PointsSystem : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI pointsText;
+    [SerializeField] private TextMeshProUGUI multiplierText;
     private int currentPointsTemp = 0;
     private int currentPointsMax = 0;
     private int maxPossiblePoints = 999999999;
@@ -41,11 +42,13 @@ public class PointsSystem : MonoBehaviour
     public void IncreaseMultiplier()
     {
         multiplier += multiplierIncrease;
+        multiplierText.text = "x" + multiplier;
     }
 
     public void ResetMultiplier()
     {
         multiplier = 1f;
+        multiplierText.text = "";
     }
 
     public void AddPoints(int points)

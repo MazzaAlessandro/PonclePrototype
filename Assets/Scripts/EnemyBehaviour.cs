@@ -5,12 +5,17 @@ public class EnemyBehaviour : MonoBehaviour
     [SerializeField] private float movementSpeed = 3f;
     [SerializeField] private float damage = 1f;
     [SerializeField] private float damageCooldown = 0.5f;
+    [SerializeField] private float deathDelay = 0.25f;
 
     [SerializeField] private int chargeGiven = 1;
     [SerializeField] private int pointsGiven = 10;
 
-    private float damageTimer = 0f;
+    [SerializeField] private GameObject bloodstain;
 
+    private float damageTimer = 0f;
+    private bool dead = false;
+
+    
     private GameObject target;
     private SpriteRenderer sprite;
 
@@ -23,7 +28,7 @@ public class EnemyBehaviour : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (target) {
+        if (target && !dead) {
             transform.position = Vector3.MoveTowards(transform.position, target.transform.position, movementSpeed * Time.deltaTime);
             if (transform.position.x > target.transform.position.x)
                 sprite.flipX = true;
@@ -39,8 +44,13 @@ public class EnemyBehaviour : MonoBehaviour
 
     public void Death()
     {
+        dead = true;
+        sprite.color = Color.yellow;
+        GetComponent<BoxCollider2D>().enabled = false;
         PointsSystem.instance.AddPoints(pointsGiven);
-        Destroy(this.gameObject);
+        GameObject bloodstainInstance = Instantiate(bloodstain, this.transform.position, Quaternion.identity);
+        bloodstainInstance.transform.SetParent(null);
+        Destroy(this.gameObject, deathDelay);
     }
 
     private void OnTriggerStay2D(Collider2D collision)
