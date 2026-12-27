@@ -8,6 +8,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float dashSpeed = 2;
     [SerializeField] private float slowdownTime = 0.1f;
     [SerializeField] private float multiAttackCost = 20f;
+    [SerializeField] private float crosshairDistance = 0.5f;
 
     [SerializeField] private InputActionReference movementActionsReference;
     [SerializeField] private InputActionReference attackActionReference;
@@ -16,10 +17,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Bar healthbar;
     [SerializeField] private Bar specialAttackBar;
 
+    [SerializeField] private GameObject attackRange;
+    private Transform crosshair;
     private Rigidbody2D rb;
 
     private Vector2 movementInput;
     private Vector2 dashDirection;
+    private Vector2 dashTarget;
     private List<Vector2> attackTargets = new List<Vector2>();
 
     private SpriteRenderer sprite;
@@ -28,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
     private float currentSpecialCharge = 0f;
     private float maxSpecialCharge = 100f; 
 
-    private bool isAttacking = true;
+    private bool isAttacking = false;
     private bool canMove = true;
     private bool targeting = false;
 
@@ -40,6 +44,7 @@ public class PlayerMovement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         sprite = GetComponent<SpriteRenderer>();
+        crosshair = attackRange.transform.GetChild(0);
     }
 
     private void Start()
@@ -55,7 +60,10 @@ public class PlayerMovement : MonoBehaviour
         {
             AddCharge(Time.deltaTime);
         }
-        
+
+        Vector2 mousePos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        float zRotation = Mathf.Atan2(transform.position.y - mousePos.y, transform.position.x - mousePos.x) * Mathf.Rad2Deg;
+        attackRange.transform.eulerAngles = new Vector3(0, 0, zRotation);
     }
 
     public void AddCharge(float charge)
@@ -79,6 +87,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void Death()
     {
+        canMove = false;
+        sprite.color = Color.red;
         Debug.Log("Dead!");
     }
 
@@ -91,6 +101,19 @@ public class PlayerMovement : MonoBehaviour
                 sprite.flipX = true;
             else if (movementInput.x > 0)
                 sprite.flipX = false;
+        }
+        else
+        {
+            rb.MovePosition(rb.position + dashDirection.normalized * dashSpeed * Time.fixedDeltaTime);
+            if (dashDirection.x < 0)
+                sprite.flipX = true;
+            else if (dashDirection.x > 0)
+                sprite.flipX = false;
+
+            if(Vector3.Distance(transform.position, new Vector3(dashTarget.x, dashTarget.y, 0)) < 0.01){
+                isAttacking = false;
+                canMove = true;
+            }
         }
     }
 
@@ -133,27 +156,62 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
     {
+        if (!isAttacking)
+        {
+            Vector2 targetPos = new Vector2(crosshair.position.x, crosshair.position.y);
+            if (targeting)
+            {
+                if (currentSpecialCharge >= multiAttackCost)
+                {
+                    AddCharge(-multiAttackCost);
+                    attackRange.transform.position = targetPos;
+                    attackTargets.Add(targetPos);
+                }
 
+            }
+            else
+            {
+                attackRange.transform.position = targetPos;
+                attackTargets.Add(targetPos);
+                PerformAttack();
+            }
+        }
     }
+
+    private void PerformAttack()
+    {
+        if (attackTargets.Count > 0)
+        {
+            dashTarget = attackTargets[0];
+            dashDirection = dashTarget - new Vector2(transform.position.x, transform.position.y);
+            isAttacking = true;
+            canMove = false;
+        }
+    }
+
+    
 
     private void OnAttackCancelled(InputAction.CallbackContext context)
     {
-
+        //isAttacking = false;
     }
 
     private void OnSpecialMovePerformed(InputAction.CallbackContext context)
     {
         if (currentSpecialCharge == maxSpecialCharge)
         {
+            attackRange.GetComponent<SpriteRenderer>().enabled = true;
             targeting = true;
             Time.timeScale = slowdownTime;
-            AddCharge(-maxSpecialCharge);
         }
     }
 
     private void OnSpecialMoveCancelled(InputAction.CallbackContext context)
     {
+        attackRange.GetComponent<SpriteRenderer>().enabled = false;
         targeting = false;
         Time.timeScale = 1f;
+        attackRange.transform.localPosition = Vector3.zero;
+        PerformAttack();
     }
 }
