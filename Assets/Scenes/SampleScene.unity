@@ -1476,6 +1476,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1428286512008480115, guid: ad46b7a48128ab042950837b750c78a3, type: 3}
+      propertyPath: spawnTimer
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1428286512008480115, guid: ad46b7a48128ab042950837b750c78a3, type: 3}
+      propertyPath: enemiesInWave
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1428286512008480115, guid: ad46b7a48128ab042950837b750c78a3, type: 3}
+      propertyPath: increaseEnemyAfterWaves
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 2664481500809281694, guid: ad46b7a48128ab042950837b750c78a3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
