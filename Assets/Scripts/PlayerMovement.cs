@@ -1,14 +1,15 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 using System.Collections.Generic;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float maxHealth = 20f;
     [SerializeField] private float movementSpeed = 2;
-    [SerializeField] private float dashSpeed = 2;
+    [SerializeField] private float dashSpeed = 8;
     [SerializeField] private float slowdownTime = 0.1f;
     [SerializeField] private float multiAttackCost = 20f;
-    [SerializeField] private float crosshairDistance = 0.5f;
+    [SerializeField] private float attackEndlag = 0.1f;
 
     [SerializeField] private InputActionReference movementActionsReference;
     [SerializeField] private InputActionReference attackActionReference;
@@ -22,7 +23,6 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
 
     private Vector2 movementInput;
-    private Vector2 dashDirection;
     private Vector2 dashTarget;
     private List<Vector2> attackTargets = new List<Vector2>();
 
@@ -35,6 +35,7 @@ public class PlayerMovement : MonoBehaviour
     private bool isAttacking = false;
     private bool canMove = true;
     private bool targeting = false;
+    private bool endingDash = false;
 
     public bool IsAttacking()
     {
@@ -104,17 +105,32 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            rb.MovePosition(rb.position + dashDirection.normalized * dashSpeed * Time.fixedDeltaTime);
-            if (dashDirection.x < 0)
-                sprite.flipX = true;
-            else if (dashDirection.x > 0)
-                sprite.flipX = false;
+            transform.position = Vector2.MoveTowards(transform.position, dashTarget, dashSpeed * Time.fixedDeltaTime);
 
-            if(Vector3.Distance(transform.position, new Vector3(dashTarget.x, dashTarget.y, 0)) < 0.01){
+            if(Vector3.Distance(transform.position, new Vector3(dashTarget.x, dashTarget.y, 0)) < 0.05 && !endingDash){
                 isAttacking = false;
-                canMove = true;
+                endingDash = true;
+                StartCoroutine(DashEnd());
             }
         }
+    }
+
+    private IEnumerator DashEnd()
+    {
+        yield return new WaitForSeconds(attackEndlag);
+        if (attackTargets.Count > 0) 
+            attackTargets.RemoveAt(0);
+        if (attackTargets.Count == 0)
+        {
+            PointsSystem.instance.ResetMultiplier();
+            canMove = true;
+        }
+        else
+        {
+            PointsSystem.instance.IncreaseMultiplier();
+            PerformAttack();
+        }
+        endingDash = false;
     }
 
     private void OnEnable()
@@ -156,7 +172,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnAttackPerformed(InputAction.CallbackContext context)
     {
-        if (!isAttacking)
+        if (!isAttacking && canMove)
         {
             Vector2 targetPos = new Vector2(crosshair.position.x, crosshair.position.y);
             if (targeting)
@@ -171,7 +187,6 @@ public class PlayerMovement : MonoBehaviour
             }
             else
             {
-                attackRange.transform.position = targetPos;
                 attackTargets.Add(targetPos);
                 PerformAttack();
             }
@@ -183,9 +198,11 @@ public class PlayerMovement : MonoBehaviour
         if (attackTargets.Count > 0)
         {
             dashTarget = attackTargets[0];
-            dashDirection = dashTarget - new Vector2(transform.position.x, transform.position.y);
             isAttacking = true;
             canMove = false;
+
+            if (dashTarget.x < transform.position.x)
+                sprite.flipX = true;
         }
     }
 
