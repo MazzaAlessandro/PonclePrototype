@@ -5,3 +5,9 @@ Click on an enemy near you to dash in their position and instantly kill them. If
 But watch out, as at the end of a dash attack you won't be able to move for a small period of time, leaving you vulnerable!
 
 Since it's been a while I used Unity I also wanted to test the new input system they added with Unity 6.
+
+Controls
+- WASD for movement
+- Mouse movement: move crosshair
+- Left click: Dash in crosshair direction
+- Right Click: Hold to enter multiple dashes
