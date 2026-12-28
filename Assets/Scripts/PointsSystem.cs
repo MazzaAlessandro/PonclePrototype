@@ -1,9 +1,13 @@
 using UnityEngine;
 using TMPro;
+
+using System.Collections;
+using UnityEngine.SceneManagement;
 public class PointsSystem : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI pointsText;
     [SerializeField] private TextMeshProUGUI multiplierText;
+    [SerializeField] private GameObject deathScreen;
     private int currentPointsTemp = 0;
     private int currentPointsMax = 0;
     private int maxPossiblePoints = 999999999;
@@ -49,6 +53,19 @@ public class PointsSystem : MonoBehaviour
     {
         multiplier = 1f;
         multiplierText.text = "";
+    }
+
+    public void DeathScreen()
+    {
+        StartCoroutine(DeathCoroutine());
+    }
+
+    private IEnumerator DeathCoroutine()
+    {
+        yield return new WaitForSeconds(2);
+        deathScreen.SetActive(true);
+        yield return new WaitForSeconds(5);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void AddPoints(int points)

@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.SceneManagement;
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float maxHealth = 20f;
@@ -90,7 +91,8 @@ public class PlayerMovement : MonoBehaviour
     {
         canMove = false;
         sprite.color = Color.red;
-        Debug.Log("Dead!");
+
+        PointsSystem.instance.DeathScreen();
     }
 
     void FixedUpdate()
@@ -103,12 +105,11 @@ public class PlayerMovement : MonoBehaviour
             else if (movementInput.x > 0)
                 sprite.flipX = false;
         }
-        else
+        else if(currentHealth > 0)
         {
             transform.position = Vector2.MoveTowards(transform.position, dashTarget, dashSpeed * Time.fixedDeltaTime);
 
             if(Vector3.Distance(transform.position, new Vector3(dashTarget.x, dashTarget.y, 0)) < 0.05 && !endingDash){
-                isAttacking = false;
                 endingDash = true;
                 StartCoroutine(DashEnd());
             }
@@ -123,6 +124,7 @@ public class PlayerMovement : MonoBehaviour
         if (attackTargets.Count == 0)
         {
             PointsSystem.instance.ResetMultiplier();
+            isAttacking = false;
             canMove = true;
         }
         else
